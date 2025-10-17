@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import AdvocateRow from "./AdvocateRow";
+import SearchBar from "./SearchBar";
 import { Advocate } from "../types/advocate";
 
 const columns = [
@@ -22,11 +23,7 @@ export default function AdvocatesClient({
   const [filteredAdvocates, setFilteredAdvocates] =
     useState<Advocate[]>(initialAdvocates);
 
-  const onChange = (e) => {
-    const searchTerm = e.target.value;
-
-    document.getElementById("search-term").innerHTML = searchTerm;
-
+  const handleSearch = (searchTerm: string) => {
     console.log("filtering advocates...");
     const filtered = initialAdvocates.filter((advocate) => {
       return (
@@ -35,14 +32,14 @@ export default function AdvocatesClient({
         advocate.city.includes(searchTerm) ||
         advocate.degree.includes(searchTerm) ||
         advocate.specialties.includes(searchTerm) ||
-        advocate.yearsOfExperience.includes(searchTerm)
+        advocate.yearsOfExperience.toString().includes(searchTerm)
       );
     });
 
     setFilteredAdvocates(filtered);
   };
 
-  const onClick = () => {
+  const handleReset = () => {
     console.log(initialAdvocates);
     setFilteredAdvocates(initialAdvocates);
   };
@@ -52,14 +49,7 @@ export default function AdvocatesClient({
       <h1>Solace Advocates</h1>
       <br />
       <br />
-      <div>
-        <p>Search</p>
-        <p>
-          Searching for: <span id="search-term"></span>
-        </p>
-        <input style={{ border: "1px solid black" }} onChange={onChange} />
-        <button onClick={onClick}>Reset Search</button>
-      </div>
+      <SearchBar onSearch={handleSearch} onReset={handleReset} />
       <br />
       <br />
       <table>
