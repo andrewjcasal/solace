@@ -6,28 +6,24 @@ import LoadingSpinner from "./LoadingSpinner";
 import AdvocateDetail from "./AdvocateDetail";
 import Filters, { FilterState } from "./Filters";
 import { AdvocatesDataTable } from "./AdvocatesDataTable";
-import { Advocate } from "../types/advocate";
+import Pagination from "./Pagination";
+import { useAdvocates } from "../contexts/AdvocatesContext";
 
-export default function AdvocatesClient({
-  initialAdvocates,
-}: {
-  initialAdvocates: Advocate[];
-}) {
+export default function AdvocatesClient() {
+  const { advocates, pagination, isLoading, fetchPage } = useAdvocates();
   const [searchTerm, setSearchTerm] = useState("");
   const [filters, setFilters] = useState<FilterState>({
     degree: null,
     yearsOfExperienceGroup: null,
   });
-  const [selectedAdvocate, setSelectedAdvocate] = useState<Advocate | null>(
-    null
-  );
+  const [selectedAdvocate, setSelectedAdvocate] = useState<any | null>(null);
 
   const availableDegrees = useMemo(() => {
-    return Array.from(new Set(initialAdvocates.map((a) => a.degree))).sort();
-  }, [initialAdvocates]);
+    return Array.from(new Set(advocates.map((a) => a.degree))).sort();
+  }, [advocates]);
 
   const filteredAdvocates = useMemo(() => {
-    return initialAdvocates.filter((advocate) => {
+    return advocates.filter((advocate) => {
       // Apply search filter
       const searchLower = searchTerm.toLowerCase();
       const fullName = `${advocate.firstName} ${advocate.lastName}`.toLowerCase();
@@ -59,7 +55,7 @@ export default function AdvocatesClient({
 
       return matchesSearch && matchesDegree && matchesYears;
     });
-  }, [initialAdvocates, searchTerm, filters]);
+  }, [advocates, searchTerm, filters]);
 
   const handleSearch = (term: string) => {
     setSearchTerm(term);
@@ -70,7 +66,11 @@ export default function AdvocatesClient({
     setFilters({ degree: null, yearsOfExperienceGroup: null });
   };
 
-  if (initialAdvocates.length === 0) {
+  const handlePageChange = async (newPage: number) => {
+    await fetchPage(newPage);
+  };
+
+  if (advocates.length === 0 && !isLoading) {
     return <LoadingSpinner message="advocates" />;
   }
 
@@ -87,11 +87,18 @@ export default function AdvocatesClient({
           />
         </div>
         <div className="mt-6">
-          <AdvocatesDataTable
-            data={filteredAdvocates}
-            onRowClick={setSelectedAdvocate}
-            selectedAdvocateId={selectedAdvocate?.id ?? null}
-          />
+          {isLoading ? (
+            <LoadingSpinner message="advocates" />
+          ) : (
+            <>
+              <AdvocatesDataTable
+                data={filteredAdvocates}
+                onRowClick={setSelectedAdvocate}
+                selectedAdvocateId={selectedAdvocate?.id ?? null}
+              />
+              <Pagination pagination={pagination} onPageChange={handlePageChange} />
+            </>
+          )}
         </div>
       </div>
       {selectedAdvocate && (
