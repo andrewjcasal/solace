@@ -3,6 +3,8 @@
 import { useState } from "react";
 import AdvocateRow from "./AdvocateRow";
 import SearchBar from "./SearchBar";
+import LoadingSpinner from "./LoadingSpinner";
+import AdvocateDetail from "./AdvocateDetail";
 import { Advocate } from "../types/advocate";
 import {
   Table,
@@ -56,69 +58,42 @@ export default function AdvocatesClient({
     setFilteredAdvocates(initialAdvocates);
   };
 
+  if (initialAdvocates.length === 0) {
+    return <LoadingSpinner message="advocates" />;
+  }
+
   return (
-    <main style={{ margin: "24px", display: "flex", gap: "24px" }}>
-      <div style={{ flex: selectedAdvocate ? "0 0 60%" : "1" }}>
-        <h1 style={{ marginBottom: "24px" }}>Solace Advocates</h1>
+    <main className="m-6 flex gap-6">
+      <div className={selectedAdvocate ? "flex-[0_0_60%]" : "flex-1"}>
+        <h1 className="mb-6">Solace Advocates</h1>
         <SearchBar onSearch={handleSearch} onReset={handleReset} />
-        <div style={{ marginTop: "24px" }}>
+        <div className="mt-6">
           <Table>
-          <TableHeader>
-            <TableRow>
-              {columns.map((column) => (
-                <TableHead key={column}>{column}</TableHead>
+            <TableHeader>
+              <TableRow>
+                {columns.map((column) => (
+                  <TableHead key={column}>{column}</TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredAdvocates.map((advocate) => (
+                <AdvocateRow
+                  key={advocate.id}
+                  advocate={advocate}
+                  isSelected={selectedAdvocate?.id === advocate.id}
+                  onClick={() => setSelectedAdvocate(advocate)}
+                />
               ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredAdvocates.map((advocate) => (
-              <AdvocateRow
-                key={advocate.id}
-                advocate={advocate}
-                isSelected={selectedAdvocate?.id === advocate.id}
-                onClick={() => setSelectedAdvocate(advocate)}
-              />
-            ))}
-          </TableBody>
-        </Table>
+            </TableBody>
+          </Table>
         </div>
       </div>
       {selectedAdvocate && (
-        <div style={{ flex: "0 0 40%", padding: "16px", border: "1px solid #e5e7eb", borderRadius: "8px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: "16px" }}>
-            <h2 style={{ fontSize: "20px", fontWeight: "600" }}>
-              {selectedAdvocate.firstName} {selectedAdvocate.lastName}
-            </h2>
-            <button
-              onClick={() => setSelectedAdvocate(null)}
-              style={{ cursor: "pointer", fontSize: "20px", border: "none", background: "none" }}
-            >
-              ×
-            </button>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            <div>
-              <strong>City:</strong> {selectedAdvocate.city}
-            </div>
-            <div>
-              <strong>Degree:</strong> {selectedAdvocate.degree}
-            </div>
-            <div>
-              <strong>Years of Experience:</strong> {selectedAdvocate.yearsOfExperience}
-            </div>
-            <div>
-              <strong>Phone Number:</strong> {selectedAdvocate.phoneNumber}
-            </div>
-            <div>
-              <strong>Specialties:</strong>
-              <ul style={{ marginTop: "8px", paddingLeft: "20px" }}>
-                {selectedAdvocate.specialties.map((specialty) => (
-                  <li key={specialty}>{specialty}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
+        <AdvocateDetail
+          advocate={selectedAdvocate}
+          onClose={() => setSelectedAdvocate(null)}
+        />
       )}
     </main>
   );

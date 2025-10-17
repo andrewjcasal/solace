@@ -1,12 +1,8 @@
 import AdvocatesClient from "./AdvocatesClient";
-import { Advocate } from "../types/advocate";
+import { getAdvocates } from "../lib/advocates";
 
 export default async function Home() {
-  const response = await fetch("http://localhost:3000/api/advocates", {
-    cache: "no-store",
-  });
-  const jsonResponse = await response.json();
-  const advocates: Advocate[] = jsonResponse.data;
+  const advocates = await getAdvocates();
 
   return <AdvocatesClient initialAdvocates={advocates} />;
 }
