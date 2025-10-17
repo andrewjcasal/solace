@@ -9,18 +9,25 @@ function formatPhoneNumber(phoneNumber: number): string {
   return `(${areaCode}) ${firstPart}-${secondPart}`;
 }
 
-export default function AdvocateRow({ advocate }: { advocate: Advocate }) {
+export default function AdvocateRow({
+  advocate,
+  isSelected,
+  onClick,
+}: {
+  advocate: Advocate;
+  isSelected: boolean;
+  onClick: () => void;
+}) {
   return (
-    <TableRow>
+    <TableRow
+      onClick={onClick}
+      style={{ cursor: "pointer" }}
+      data-state={isSelected ? "selected" : undefined}
+    >
       <TableCell>{advocate.firstName}</TableCell>
       <TableCell>{advocate.lastName}</TableCell>
       <TableCell>{advocate.city}</TableCell>
       <TableCell>{advocate.degree}</TableCell>
-      <TableCell>
-        {advocate.specialties.map((s) => (
-          <div key={s}>{s}</div>
-        ))}
-      </TableCell>
       <TableCell>{advocate.yearsOfExperience}</TableCell>
       <TableCell>{formatPhoneNumber(advocate.phoneNumber)}</TableCell>
     </TableRow>
