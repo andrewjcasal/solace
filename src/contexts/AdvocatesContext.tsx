@@ -8,18 +8,21 @@ import {
   ReactNode,
 } from "react";
 import { Advocate } from "../types/advocate";
-import { PaginationInfo, getAdvocates } from "../lib/advocates";
+import { PaginationInfo, getAdvocates, AdvocatesFilters } from "../lib/advocates";
 
 interface AdvocatesContextType {
   advocates: Advocate[];
   pagination: PaginationInfo;
   previousPages: Map<number, Advocate[]>;
   isLoading: boolean;
+  currentFilters: AdvocatesFilters;
+  allDegrees: string[];
   setAdvocates: (advocates: Advocate[]) => void;
   setPagination: (pagination: PaginationInfo) => void;
   setIsLoading: (loading: boolean) => void;
-  fetchPage: (page: number) => Promise<void>;
+  fetchPage: (page: number, filters?: AdvocatesFilters) => Promise<void>;
   storePage: (page: number, advocates: Advocate[]) => void;
+  setCurrentFilters: (filters: AdvocatesFilters) => void;
 }
 
 const AdvocatesContext = createContext<AdvocatesContextType | undefined>(
@@ -30,12 +33,14 @@ interface AdvocatesProviderProps {
   children: ReactNode;
   initialAdvocates: Advocate[];
   initialPagination: PaginationInfo;
+  allDegrees: string[];
 }
 
 export function AdvocatesProvider({
   children,
   initialAdvocates,
   initialPagination,
+  allDegrees,
 }: AdvocatesProviderProps) {
   const [advocates, setAdvocates] = useState(initialAdvocates);
   const [pagination, setPagination] = useState(initialPagination);
@@ -43,6 +48,7 @@ export function AdvocatesProvider({
     new Map([[initialPagination.page, initialAdvocates]])
   );
   const [isLoading, setIsLoading] = useState(false);
+  const [currentFilters, setCurrentFilters] = useState<AdvocatesFilters>({});
 
   const storePage = useCallback((page: number, pageAdvocates: Advocate[]) => {
     setPreviousPages((prev) => {
@@ -53,9 +59,17 @@ export function AdvocatesProvider({
   }, []);
 
   const fetchPage = useCallback(
-    async (page: number) => {
-      // Check if we already have this page cached
-      const cachedPage = previousPages.get(page);
+    async (page: number, filters?: AdvocatesFilters) => {
+      // Update filters if provided
+      const filtersToUse = filters !== undefined ? filters : currentFilters;
+      if (filters !== undefined) {
+        setCurrentFilters(filters);
+        // Clear cache when filters change
+        setPreviousPages(new Map());
+      }
+
+      // Check if we already have this page cached (only if no new filters)
+      const cachedPage = filters === undefined ? previousPages.get(page) : null;
       if (cachedPage) {
         setAdvocates(cachedPage);
         setPagination((prev) => ({
@@ -71,7 +85,8 @@ export function AdvocatesProvider({
       try {
         const { data, pagination: newPagination } = await getAdvocates(
           page,
-          pagination.pageSize
+          pagination.pageSize,
+          filtersToUse
         );
         setAdvocates(data);
         setPagination(newPagination);
@@ -82,7 +97,7 @@ export function AdvocatesProvider({
         setIsLoading(false);
       }
     },
-    [pagination.pageSize, previousPages, storePage]
+    [pagination.pageSize, previousPages, storePage, currentFilters]
   );
 
   return (
@@ -92,11 +107,14 @@ export function AdvocatesProvider({
         pagination,
         previousPages,
         isLoading,
+        currentFilters,
+        allDegrees,
         setAdvocates,
         setPagination,
         setIsLoading,
         fetchPage,
         storePage,
+        setCurrentFilters,
       }}
     >
       {children}
