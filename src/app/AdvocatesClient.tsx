@@ -4,6 +4,13 @@ import { useState } from "react";
 import AdvocateRow from "./AdvocateRow";
 import SearchBar from "./SearchBar";
 import { Advocate } from "../types/advocate";
+import {
+  Table,
+  TableBody,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 const columns = [
   "First Name",
@@ -52,20 +59,20 @@ export default function AdvocatesClient({
       <SearchBar onSearch={handleSearch} onReset={handleReset} />
       <br />
       <br />
-      <table>
-        <thead>
-          <tr>
+      <Table>
+        <TableHeader>
+          <TableRow>
             {columns.map((column) => (
-              <th key={column}>{column}</th>
+              <TableHead key={column}>{column}</TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {filteredAdvocates.map((advocate) => (
             <AdvocateRow key={advocate.id} advocate={advocate} />
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </main>
   );
 }
