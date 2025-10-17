@@ -23,15 +23,34 @@ export default function SearchBar({
   };
 
   return (
-    <div>
-      <p>Search</p>
-      <p>Searching for: {searchTerm}</p>
+    <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+      <label style={{ fontWeight: "500" }}>Search:</label>
       <input
-        style={{ border: "1px solid black" }}
+        style={{
+          border: "1px solid #d1d5db",
+          borderRadius: "6px",
+          padding: "8px 12px",
+          flex: "1",
+          maxWidth: "400px",
+        }}
         value={searchTerm}
         onChange={handleChange}
+        placeholder="Search advocates..."
       />
-      <button onClick={handleReset}>Reset Search</button>
+      {searchTerm && (
+        <button
+          onClick={handleReset}
+          style={{
+            padding: "8px 16px",
+            border: "1px solid #d1d5db",
+            borderRadius: "6px",
+            background: "white",
+            cursor: "pointer",
+          }}
+        >
+          Reset
+        </button>
+      )}
     </div>
   );
 }

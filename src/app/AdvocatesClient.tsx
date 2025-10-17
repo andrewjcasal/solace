@@ -34,14 +34,17 @@ export default function AdvocatesClient({
 
   const handleSearch = (searchTerm: string) => {
     console.log("filtering advocates...");
+    const searchLower = searchTerm.toLowerCase();
     const filtered = initialAdvocates.filter((advocate) => {
+      const fullName = `${advocate.firstName} ${advocate.lastName}`.toLowerCase();
       return (
-        advocate.firstName.includes(searchTerm) ||
-        advocate.lastName.includes(searchTerm) ||
-        advocate.city.includes(searchTerm) ||
-        advocate.degree.includes(searchTerm) ||
-        advocate.specialties.includes(searchTerm) ||
-        advocate.yearsOfExperience.toString().includes(searchTerm)
+        fullName.includes(searchLower) ||
+        advocate.firstName.toLowerCase().includes(searchLower) ||
+        advocate.lastName.toLowerCase().includes(searchLower) ||
+        advocate.city.toLowerCase().includes(searchLower) ||
+        advocate.degree.toLowerCase().includes(searchLower) ||
+        advocate.specialties.some((s) => s.toLowerCase().includes(searchLower)) ||
+        advocate.yearsOfExperience.toString().includes(searchLower)
       );
     });
 
@@ -56,13 +59,10 @@ export default function AdvocatesClient({
   return (
     <main style={{ margin: "24px", display: "flex", gap: "24px" }}>
       <div style={{ flex: selectedAdvocate ? "0 0 60%" : "1" }}>
-        <h1>Solace Advocates</h1>
-        <br />
-        <br />
+        <h1 style={{ marginBottom: "24px" }}>Solace Advocates</h1>
         <SearchBar onSearch={handleSearch} onReset={handleReset} />
-        <br />
-        <br />
-        <Table>
+        <div style={{ marginTop: "24px" }}>
+          <Table>
           <TableHeader>
             <TableRow>
               {columns.map((column) => (
@@ -81,6 +81,7 @@ export default function AdvocatesClient({
             ))}
           </TableBody>
         </Table>
+        </div>
       </div>
       {selectedAdvocate && (
         <div style={{ flex: "0 0 40%", padding: "16px", border: "1px solid #e5e7eb", borderRadius: "8px" }}>
